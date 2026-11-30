@@ -216,6 +216,18 @@
   }
 
   /* ===== impressão ===== */
+  /* ===== salvar para o Identificador (nuvem) ===== */
+  .nuvem-conta{flex-basis:100%;font-size:.82rem;color:var(--text-muted);margin-top:-2px}
+  .nuvem-conta button{background:none;border:none;padding:0;font:inherit;color:var(--green-deep);font-weight:700;text-decoration:underline;cursor:pointer}
+  dialog.nuvem{border:none;border-radius:var(--radius-lg);padding:26px 24px 22px;width:min(400px,calc(100vw - 32px));
+    background:var(--bg-cream);color:var(--text-dark);box-shadow:0 30px 60px -15px rgba(0,0,0,.35);font-family:inherit}
+  dialog.nuvem::backdrop{background:rgba(22,38,29,.45)}
+  dialog.nuvem h3{margin:0 0 6px;color:var(--green-deep);font-size:1.15rem}
+  dialog.nuvem p{margin:0 0 16px;font-size:.88rem;color:var(--text-muted)}
+  dialog.nuvem input[type=email],dialog.nuvem input[type=password]{width:100%;border:1px solid var(--linha);border-radius:var(--radius-sm);
+    padding:11px 13px;font-size:.95rem;font-family:inherit;background:#fff;color:var(--text-dark);margin-bottom:12px}
+  dialog.nuvem .erro{color:var(--orange-deep);font-weight:600;font-size:.86rem;margin:0 0 12px}
+  dialog.nuvem .acoes{justify-content:flex-end;margin-top:6px}
   #print-area{display:none}
   @media print{
     body{background:#fff} body::before{display:none}
@@ -332,6 +344,9 @@
         <button class="btn verde peq" id="btnPrintMapas"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>Todos os mapas</button>
         <button class="btn verde peq" id="btnPrintFreq"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>Todas as frequências</button>
         <button class="btn verde peq" id="btnPrintProvas"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>Tabela de provas</button>
+        <button class="btn secund peq" id="btnExportarMapa" title="Arquivo para o Identificador de Provas imprimir as provas na ordem das salas"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Mapa para o Identificador (.json)</button>
+        <button class="btn verde peq" id="btnSalvarNuvem" title="Grava o sorteio para o Identificador de Provas puxar sozinho (conta da gestão no Montador)"><svg viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 12.5 3.5 3.5 0 0 0 6 19h11.5z"/><path d="M12 16v-5"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg>Salvar para o Identificador</button>
+        <div class="nuvem-conta" id="nuvemConta" hidden></div>
       </div>
       <label class="busca" style="margin:0"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" id="busca" placeholder="Onde está o aluno?" autocomplete="off" aria-label="Buscar aluno"></label>
@@ -347,6 +362,21 @@
 </main>
 
 <footer><span class="marca">Randomizador de Salas</span> · EEMTI Professora Maria Luiza Sabóia Ribeiro · funciona offline</footer>
+<dialog class="nuvem" id="nuvemDialogo" aria-labelledby="nuvemTitulo">
+  <form id="nuvemForm" method="dialog">
+    <h3 id="nuvemTitulo">Entrar com a conta da gestão</h3>
+    <p>Use o mesmo e-mail e senha do Montador de Provas. Só a gestão salva mapas, e só a gestão vê os mapas no Identificador.</p>
+    <label for="nuvemEmail">E-mail</label>
+    <input type="email" id="nuvemEmail" autocomplete="username" required>
+    <label for="nuvemSenha">Senha</label>
+    <input type="password" id="nuvemSenha" autocomplete="current-password" required>
+    <p class="erro" id="nuvemErro" hidden></p>
+    <div class="acoes">
+      <button type="button" class="btn secund peq" id="nuvemCancelar">Cancelar</button>
+      <button type="submit" class="btn verde peq" id="nuvemEntrar">Entrar e salvar</button>
+    </div>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="print-area"></div>
 
@@ -367,8 +397,9 @@ let estrutura=ESTRUTURA_PADRAO.slice();
 const capacidade=e=>e.reduce((s,n)=>s+n,0);
 
 /* ============ Parser ============ */
-const ALUNO_RE=/^\s*\d+\s*[-.)]\s*(.+?)\s*$/;
-const ALUNO_RE_BARE=/^\s*\d+\s+(\D.*?)\s*$/;
+// grupo 1 = número da chamada, grupo 2 = nome (o número vai para o mapa .json do Identificador)
+const ALUNO_RE=/^\s*(\d+)\s*[-.)]\s*(.+?)\s*$/;
+const ALUNO_RE_BARE=/^\s*(\d+)\s+(\D.*?)\s*$/;
 // "*" no início ou no fim do nome = sentar na frente
 function limparNome(n){
   let frente=false, s=n.trim();
@@ -383,14 +414,18 @@ function parseListas(texto){
     const m=linha.match(ALUNO_RE)||linha.match(ALUNO_RE_BARE);
     if(m){
       if(!atual){atual={nome:'Sem turma',alunos:[]};turmas.push(atual);}
-      atual.alunos.push(limparNome(m[1])); ultNum=true; esperaCab=false;
+      atual.alunos.push(Object.assign(limparNome(m[2]),{numero:parseInt(m[1],10)})); ultNum=true; esperaCab=false;
     }else{
       const cab=!atual||esperaCab||(atual.alunos.length>0&&ultNum);
       if(cab){atual={nome:linha,alunos:[]};turmas.push(atual);} else atual.alunos.push(limparNome(linha));
       ultNum=false; esperaCab=false;
     }
   }
-  turmas.forEach(t=>t.alunos=t.alunos.filter(a=>a.nome));
+  turmas.forEach(t=>{
+    t.alunos=t.alunos.filter(a=>a.nome);
+    // lista sem numeração: o número da chamada é a posição do aluno na lista
+    t.alunos.forEach((a,i)=>{if(!a.numero)a.numero=i+1;});
+  });
   return turmas.filter(t=>t.alunos.length>0);
 }
 
@@ -404,7 +439,7 @@ function distribuir(turmas,nSalas,rng){
   let offset=0;
   for(const t of shuffle(turmas,rng)){
     // quem precisa da frente é espalhado primeiro, para não lotar a frente de uma sala só
-    const al=t.alunos.map(a=>({nome:a.nome,turma:t.nome,frente:a.frente}));
+    const al=t.alunos.map(a=>({nome:a.nome,turma:t.nome,frente:a.frente,numero:a.numero}));
     const emb=[...shuffle(al.filter(a=>a.frente),rng),...shuffle(al.filter(a=>!a.frente),rng)];
     emb.forEach((a,i)=>salas[(i+offset)%nSalas].push(a));
     offset=(offset+emb.length)%nSalas;
@@ -814,6 +849,165 @@ window.imprimir=imprimir;
 $('btnPrintMapas').addEventListener('click',()=>imprimirVarios('mapa'));
 $('btnPrintFreq').addEventListener('click',()=>imprimirVarios('freq'));
 $('btnPrintProvas').addEventListener('click',()=>imprimir('provas'));
+
+/* ============ Mapa para o Identificador de Provas ============ */
+/* Formato malu-mapa-salas, versão 1: o mesmo que o Identificador (painel-colaborador/provas/js/mapa.js) lê.
+   O Identificador casa cada lugar com a lista oficial por turma + número da chamada;
+   a ordem de impressão segue a ordem da sala e, dentro dela, a posição (fileira por fileira, da frente para o fundo). */
+// mesma regra do Identificador: "1º A", "1ª série B", "3B", "TURMA 2 C"
+function turmaReconhecida(nome){
+  const t=normalizar(nome).toUpperCase().replace(/\s+/g,' ');
+  return /(?:^|\b|TURMA\s*:?\s*)([123])\s*[ºª°O]?\s*(?:ANO|SERIE)?\s*[-–\/ ]?\s*([A-F])\b/.test(t);
+}
+function montarMapaJSON(){
+  // arranjos salvos antes desta versão não guardavam o número: busca na lista colada, por turma e nome
+  const daLista={};
+  parseListas(listasEl.value).forEach(t=>t.alunos.forEach(a=>{const k=t.nome+'|'+normalizar(a.nome);if(!(k in daLista))daLista[k]=a.numero;}));
+  const semNumero=[], turmasFora=new Set();
+  const salas=estado.salas.map((filas,i)=>{
+    const alunos=[]; let pos=0;
+    filas.forEach((fila,c)=>fila.forEach((s,r)=>{
+      if(!s)return;
+      pos++;
+      const numero=s.numero||daLista[s.turma+'|'+normalizar(s.nome)]||null;
+      if(!numero)semNumero.push(s.nome+' ('+s.turma+')');
+      if(!turmaReconhecida(s.turma))turmasFora.add(s.turma);
+      alunos.push({posicao:pos,turma:s.turma,numero:numero,nome:s.nome,mesa:(c+1)+'.'+(r+1)});
+    }));
+    return {sala:estado.nomesSalas[i]||('Sala '+(i+1)),ordem:i+1,alunos};
+  });
+  const ini=$('avalData').value||'', fim=$('avalDataFim').value||ini;
+  return {
+    mapa:{formato:'malu-mapa-salas',versao:1,avaliacao:$('avalNome').value.trim()||'Avaliação',
+      periodo:{inicio:ini,fim:(fim<ini?ini:fim)},gerado_em:new Date().toISOString(),salas},
+    semNumero, turmasFora:[...turmasFora]
+  };
+}
+function nomeArquivoMapa(aval){
+  const base=normalizar(aval).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'avaliacao';
+  return 'mapa-salas-'+base+'.json';
+}
+function confirmarAvisos(semNumero,turmasFora,pergunta){
+  const avisos=[];
+  if(turmasFora.length)avisos.push('O Identificador não reconhece estas turmas e vai deixar os alunos de fora: '+turmasFora.join(', ')+'.\nEscreva a turma como "1º A", "2ª série B" ou "3C".');
+  if(semNumero.length)avisos.push(semNumero.length+(semNumero.length===1?' aluno está':' alunos estão')+' sem número da chamada e não vão casar com a lista: '+semNumero.slice(0,5).join('; ')+(semNumero.length>5?'…':'')+'.');
+  return !avisos.length||confirm(avisos.join('\n\n')+'\n\n'+pergunta);
+}
+function exportarMapa(){
+  if(!estado.salas||!estado.salas.length){alert('Sorteie as salas antes de gerar o mapa.');return;}
+  const {mapa,semNumero,turmasFora}=montarMapaJSON();
+  if(!confirmarAvisos(semNumero,turmasFora,'Baixar o arquivo mesmo assim?'))return;
+  const blob=new Blob([JSON.stringify(mapa,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=nomeArquivoMapa(mapa.avaliacao);
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast('Mapa baixado. No Identificador, escolha Imprimir por sala e suba este arquivo.');
+}
+$('btnExportarMapa').addEventListener('click',exportarMapa);
+
+/* ============ Salvar para o Identificador (tabela mapas_salas) ============ */
+/* Mesmo projeto Supabase do Montador e do Identificador ("MapaDeAulas").
+   A chave é a publicável, feita para ir no navegador: quem decide o acesso são as
+   regras da tabela (só conta ativa com papel gestão lê e grava). O resto do
+   Randomizador continua funcionando sem internet; só este botão precisa de rede. */
+const NUVEM={url:'https://yncpicdkrntvwfdxrvab.supabase.co',chave:'sb_publishable_LbDAh1pdkGAlWc7KY0v1ow_LusWcVg-'};
+const LS_SESSAO='rs_sessao_identificador';
+let sessaoNuvem=null;
+try{sessaoNuvem=JSON.parse(load(LS_SESSAO)||'null');}catch(e){}
+function guardarSessao(s){sessaoNuvem=s;try{s?localStorage.setItem(LS_SESSAO,JSON.stringify(s)):localStorage.removeItem(LS_SESSAO);}catch(e){}mostrarConta();}
+function mostrarConta(){
+  const el=$('nuvemConta'); if(!el)return;
+  if(!sessaoNuvem){el.hidden=true;el.innerHTML='';return;}
+  el.hidden=false;
+  el.innerHTML='Salvando para o Identificador como <b>'+escapar(sessaoNuvem.nome||sessaoNuvem.email)+'</b> · <button type="button" id="nuvemSair">Sair</button>';
+  $('nuvemSair').onclick=()=>{guardarSessao(null);toast('Você saiu da conta da gestão.');};
+}
+function semRede(e){return /Failed to fetch|NetworkError|Load failed|network/i.test((e&&e.message)||String(e));}
+async function pedirToken(corpo,tipo){
+  const r=await fetch(NUVEM.url+'/auth/v1/token?grant_type='+tipo,{method:'POST',
+    headers:{'apikey':NUVEM.chave,'Content-Type':'application/json'},body:JSON.stringify(corpo)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(d.error_description||d.msg||d.message||('Erro '+r.status));e.status=r.status;e.codigo=d.error_code||d.error;throw e;}
+  return {token:d.access_token,refresh:d.refresh_token,expira:Date.now()+(d.expires_in||3600)*1000,id:d.user&&d.user.id,email:d.user&&d.user.email};
+}
+async function rest(caminho,op){
+  op=op||{};
+  const r=await fetch(NUVEM.url+'/rest/v1/'+caminho,{method:op.method||'GET',
+    headers:Object.assign({'apikey':NUVEM.chave,'Authorization':'Bearer '+sessaoNuvem.token,'Content-Type':'application/json'},op.headers||{}),
+    body:op.body});
+  const d=await r.json().catch(()=>null);
+  if(!r.ok){const e=new Error((d&&(d.message||d.hint))||('Erro '+r.status));e.status=r.status;e.codigo=d&&d.code;throw e;}
+  return d;
+}
+// confere se a conta é da gestão e guarda o nome para mostrar
+async function conferirGestao(s){
+  sessaoNuvem=s;
+  const linhas=await rest('montador_perfis?select=nome,papel,ativo&id=eq.'+encodeURIComponent(s.id));
+  const p=linhas&&linhas[0];
+  if(!p||!p.ativo||p.papel!=='gestao'){sessaoNuvem=null;const e=new Error('sem-acesso');e.codigo='sem-acesso';throw e;}
+  s.nome=p.nome||''; return s;
+}
+// sessão válida por mais de 1 minuto; senão renova; sem jeito de renovar, pede login
+async function sessaoValida(){
+  if(!sessaoNuvem)return null;
+  if(sessaoNuvem.expira-Date.now()>60000)return sessaoNuvem;
+  try{
+    const nova=await pedirToken({refresh_token:sessaoNuvem.refresh},'refresh_token');
+    nova.nome=sessaoNuvem.nome; guardarSessao(nova); return nova;
+  }catch(e){if(semRede(e))throw e; guardarSessao(null); return null;}
+}
+function msgErroNuvem(e){
+  if(semRede(e))return 'Sem conexão com a internet. O sorteio continua aqui; tente salvar quando a rede voltar, ou baixe o arquivo .json.';
+  if(e.codigo==='sem-acesso')return 'Esta conta não é da gestão. Só a gestão salva mapas para o Identificador.';
+  if(e.codigo==='invalid_credentials'||/invalid login credentials/i.test(e.message))return 'E-mail ou senha incorretos.';
+  if(/email not confirmed/i.test(e.message))return 'Este e-mail ainda não foi confirmado.';
+  if(e.status===401||e.status===403||e.codigo==='42501')return 'A conta não tem permissão para salvar mapas. Entre com uma conta da gestão.';
+  return 'Não consegui salvar agora ('+e.message+'). Dá para baixar o arquivo .json e subir no Identificador.';
+}
+let mapaPendente=null;
+async function gravarMapa(mapa){
+  await rest('mapas_salas',{method:'POST',headers:{'Prefer':'return=minimal'},
+    body:JSON.stringify({avaliacao:mapa.avaliacao,periodo:mapa.periodo,mapa:mapa,criado_por:sessaoNuvem.id})});
+  toast('Mapa salvo! No Identificador, Imprimir por sala já traz este sorteio.');
+}
+async function salvarNaNuvem(){
+  if(!estado.salas||!estado.salas.length){alert('Sorteie as salas antes de salvar o mapa.');return;}
+  const {mapa,semNumero,turmasFora}=montarMapaJSON();
+  if(!confirmarAvisos(semNumero,turmasFora,'Salvar o mapa mesmo assim?'))return;
+  const botao=$('btnSalvarNuvem'); botao.disabled=true;
+  try{
+    const s=await sessaoValida();
+    if(!s){mapaPendente=mapa;abrirLogin();return;}
+    await gravarMapa(mapa);
+  }catch(e){
+    if(e.status===401){guardarSessao(null);mapaPendente=mapa;abrirLogin();return;}
+    alert(msgErroNuvem(e));
+  }finally{botao.disabled=false;}
+}
+function abrirLogin(){
+  $('nuvemErro').hidden=true; $('nuvemSenha').value='';
+  if(!$('nuvemEmail').value&&sessaoNuvem)$('nuvemEmail').value=sessaoNuvem.email||'';
+  $('nuvemDialogo').showModal(); ($('nuvemEmail').value?$('nuvemSenha'):$('nuvemEmail')).focus();
+}
+$('nuvemCancelar').onclick=()=>{mapaPendente=null;$('nuvemDialogo').close();};
+$('nuvemForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const b=$('nuvemEntrar'), erro=$('nuvemErro');
+  b.disabled=true; b.textContent='Entrando…'; erro.hidden=true;
+  try{
+    const s=await pedirToken({email:$('nuvemEmail').value.trim().toLowerCase(),password:$('nuvemSenha').value},'password');
+    await conferirGestao(s);
+    guardarSessao(s);
+    $('nuvemSenha').value='';
+    $('nuvemDialogo').close();
+    if(mapaPendente){const m=mapaPendente;mapaPendente=null;try{await gravarMapa(m);}catch(e2){alert(msgErroNuvem(e2));}}
+  }catch(e){
+    erro.textContent=msgErroNuvem(e); erro.hidden=false;
+  }finally{b.disabled=false;b.textContent='Entrar e salvar';}
+});
+$('btnSalvarNuvem').addEventListener('click',salvarNaNuvem);
+mostrarConta();
 function refrescarDocs(){if(estado.salas&&estado.salas.length)renderResultado();}
 
 /* ============ Início ============ */
