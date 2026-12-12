@@ -157,6 +157,7 @@
     box-shadow:0 10px 20px -10px hsla(var(--h-green),60%,30%,.6)}
   .tab.ativa .n{background:rgba(255,255,255,.25)}
   .sala-info{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .proximo-passo{color:var(--green-deep)!important}
   .dica-troca{font-size:.84rem;color:var(--text-muted);margin:0 0 10px}
   .dica-troca b{color:var(--orange-deep)}
   .assento{cursor:pointer}
@@ -216,6 +217,30 @@
   }
 
   /* ===== impressão ===== */
+  /* ===== salvar para o Identificador (nuvem) ===== */
+  .nuvem-conta{flex-basis:100%;font-size:.82rem;color:var(--text-muted);margin-top:-2px}
+  .nuvem-conta button{background:none;border:none;padding:0;font:inherit;color:var(--green-deep);font-weight:700;text-decoration:underline;cursor:pointer}
+  dialog.nuvem{border:none;border-radius:var(--radius-lg);padding:26px 24px 22px;width:min(400px,calc(100vw - 32px));
+    background:var(--bg-cream);color:var(--text-dark);box-shadow:0 30px 60px -15px rgba(0,0,0,.35);font-family:inherit}
+  .puxar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .puxar select,.puxar input[type=number]{border:1px solid var(--linha);border-radius:var(--radius-sm);padding:7px 10px;font:inherit;background:#fff}
+  .puxar input[type=number]{width:96px}
+  .turma-check{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--linha);border-radius:100px;font-size:.82rem;font-weight:600;background:#fff;cursor:pointer}
+  .aviso-puxar{margin:10px 0 0;font-size:.86rem;color:var(--text-muted)}
+  .aviso-puxar.erro{color:var(--orange-deep);font-weight:600}
+  .provas-lista{margin-top:10px;font-size:.88rem}
+  .provas-lista h4{margin:10px 0 4px;font-size:.9rem;color:var(--green-deep)}
+  .provas-lista ul{margin:0;padding-left:18px}
+  .provas-lista .chave{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;color:var(--text-muted)}
+  .provas-serie{margin-top:14px;font-size:12px}
+  .provas-serie td,.provas-serie th{text-align:left!important}
+  dialog.nuvem::backdrop{background:rgba(22,38,29,.45)}
+  dialog.nuvem h3{margin:0 0 6px;color:var(--green-deep);font-size:1.15rem}
+  dialog.nuvem p{margin:0 0 16px;font-size:.88rem;color:var(--text-muted)}
+  dialog.nuvem input[type=email],dialog.nuvem input[type=password]{width:100%;border:1px solid var(--linha);border-radius:var(--radius-sm);
+    padding:11px 13px;font-size:.95rem;font-family:inherit;background:#fff;color:var(--text-dark);margin-bottom:12px}
+  dialog.nuvem .erro{color:var(--orange-deep);font-weight:600;font-size:.86rem;margin:0 0 12px}
+  dialog.nuvem .acoes{justify-content:flex-end;margin-top:6px}
   #print-area{display:none}
   @media print{
     body{background:#fff} body::before{display:none}
@@ -269,6 +294,15 @@
       <div><label for="avalData">Primeiro dia de prova</label><input type="date" id="avalData"></div>
       <div><label for="avalDataFim">Último dia de prova</label><input type="date" id="avalDataFim"></div>
     </div>
+    <div class="caixa" id="caixaProvas">
+      <label>Provas do Montador <span class="muted">(opcional; conta da gestão)</span></label>
+      <div class="puxar">
+        <button type="button" class="btn secund peq" id="btnPuxarProvas">Puxar provas do Montador</button>
+        <select id="provasBimestre" aria-label="Bimestre das provas" hidden></select>
+      </div>
+      <p class="aviso-puxar" id="provasAviso" hidden></p>
+      <div class="provas-lista" id="provasLista"></div>
+    </div>
     <div class="caixa">
       <label for="freqNome">Avaliação na lista de frequência <span class="muted">(opcional; em branco usa o nome acima)</span></label>
       <input type="text" id="freqNome" placeholder="(mesma da avaliação acima)">
@@ -302,6 +336,16 @@
     <div class="card-head"><span class="step">3</span><h2>Alunos por turma</h2></div>
     <p class="hint">Cole as turmas: o nome da turma numa linha e, abaixo, os alunos (numerados ou não). Separe as turmas com <b>uma linha em branco</b>.
       Ponha um <b>*</b> no fim do nome de quem precisa sentar na frente (ex.: baixa visão).</p>
+    <div class="caixa" id="caixaPresente" style="margin:0 0 16px">
+      <label>Puxar as turmas do Malu Presente <span class="muted">(conta da gestão; nomes e números iguais aos do Identificador)</span></label>
+      <div class="puxar">
+        <label for="presenteAno" style="margin:0">Ano</label><input type="number" id="presenteAno" min="2020" max="2100">
+        <button type="button" class="btn secund peq" id="btnMarcarTurmas">Marcar todas</button>
+      </div>
+      <div class="chip-linha" id="presenteTurmas"></div>
+      <div class="puxar"><button type="button" class="btn verde peq" id="btnPuxarTurmas">Puxar as turmas marcadas</button></div>
+      <p class="aviso-puxar" id="presenteAviso" hidden></p>
+    </div>
     <div class="grid2">
       <div><label for="listas">Colar listas</label>
         <textarea id="listas" placeholder="1º A&#10;1 - Maria Silva&#10;2 - João Souza *&#10;3 - Ana Pereira&#10;&#10;1º B&#10;1 - Pedro Lima&#10;2 - Clara Dias"></textarea></div>
@@ -332,6 +376,9 @@
         <button class="btn verde peq" id="btnPrintMapas"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>Todos os mapas</button>
         <button class="btn verde peq" id="btnPrintFreq"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>Todas as frequências</button>
         <button class="btn verde peq" id="btnPrintProvas"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>Tabela de provas</button>
+        <button class="btn secund peq" id="btnExportarMapa" title="Arquivo para o Identificador de Provas imprimir as provas na ordem das salas"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Mapa para o Identificador (.json)</button>
+        <button class="btn verde peq" id="btnSalvarNuvem" title="Grava o sorteio para o Identificador de Provas puxar sozinho (conta da gestão no Montador)"><svg viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 12.5 3.5 3.5 0 0 0 6 19h11.5z"/><path d="M12 16v-5"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg>Salvar para o Identificador</button>
+        <div class="nuvem-conta" id="nuvemConta" hidden></div>
       </div>
       <label class="busca" style="margin:0"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" id="busca" placeholder="Onde está o aluno?" autocomplete="off" aria-label="Buscar aluno"></label>
@@ -340,6 +387,7 @@
     <div class="provas-wrap" id="provasWrap"></div>
     <div class="tabs" id="tabs"></div>
     <div class="sala-info" id="salaInfo"></div>
+    <p class="dica-troca proximo-passo"><b>Próximo passo:</b> toque em <b>Salvar para o Identificador</b>. Lá, escolha este mapa em <i>As salas do Randomizador</i> e gere <b>por sala</b>: cada aluno recebe a prova da sua série, com o QR que liga ao gabarito.</p>
     <p class="dica-troca" id="dicaTroca">Para trocar dois alunos de lugar, <b>clique numa mesa e depois na outra</b> (vale também para mesa livre).</p>
     <div class="acoes" id="docActions" style="margin-bottom:14px"></div>
     <div id="docView"></div>
@@ -347,6 +395,21 @@
 </main>
 
 <footer><span class="marca">Randomizador de Salas</span> · EEMTI Professora Maria Luiza Sabóia Ribeiro · funciona offline</footer>
+<dialog class="nuvem" id="nuvemDialogo" aria-labelledby="nuvemTitulo">
+  <form id="nuvemForm" method="dialog">
+    <h3 id="nuvemTitulo">Entrar com a conta da gestão</h3>
+    <p>Use o mesmo e-mail e senha do Montador de Provas. Só a gestão puxa turmas e provas e salva mapas para o Identificador.</p>
+    <label for="nuvemEmail">E-mail</label>
+    <input type="email" id="nuvemEmail" autocomplete="username" required>
+    <label for="nuvemSenha">Senha</label>
+    <input type="password" id="nuvemSenha" autocomplete="current-password" required>
+    <p class="erro" id="nuvemErro" hidden></p>
+    <div class="acoes">
+      <button type="button" class="btn secund peq" id="nuvemCancelar">Cancelar</button>
+      <button type="submit" class="btn verde peq" id="nuvemEntrar">Entrar</button>
+    </div>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="print-area"></div>
 
@@ -367,8 +430,9 @@ let estrutura=ESTRUTURA_PADRAO.slice();
 const capacidade=e=>e.reduce((s,n)=>s+n,0);
 
 /* ============ Parser ============ */
-const ALUNO_RE=/^\s*\d+\s*[-.)]\s*(.+?)\s*$/;
-const ALUNO_RE_BARE=/^\s*\d+\s+(\D.*?)\s*$/;
+// grupo 1 = número da chamada, grupo 2 = nome (o número vai para o mapa .json do Identificador)
+const ALUNO_RE=/^\s*(\d+)\s*[-.)]\s*(.+?)\s*$/;
+const ALUNO_RE_BARE=/^\s*(\d+)\s+(\D.*?)\s*$/;
 // "*" no início ou no fim do nome = sentar na frente
 function limparNome(n){
   let frente=false, s=n.trim();
@@ -383,14 +447,18 @@ function parseListas(texto){
     const m=linha.match(ALUNO_RE)||linha.match(ALUNO_RE_BARE);
     if(m){
       if(!atual){atual={nome:'Sem turma',alunos:[]};turmas.push(atual);}
-      atual.alunos.push(limparNome(m[1])); ultNum=true; esperaCab=false;
+      atual.alunos.push(Object.assign(limparNome(m[2]),{numero:parseInt(m[1],10)})); ultNum=true; esperaCab=false;
     }else{
       const cab=!atual||esperaCab||(atual.alunos.length>0&&ultNum);
       if(cab){atual={nome:linha,alunos:[]};turmas.push(atual);} else atual.alunos.push(limparNome(linha));
       ultNum=false; esperaCab=false;
     }
   }
-  turmas.forEach(t=>t.alunos=t.alunos.filter(a=>a.nome));
+  turmas.forEach(t=>{
+    t.alunos=t.alunos.filter(a=>a.nome);
+    // lista sem numeração: o número da chamada é a posição do aluno na lista
+    t.alunos.forEach((a,i)=>{if(!a.numero)a.numero=i+1;});
+  });
   return turmas.filter(t=>t.alunos.length>0);
 }
 
@@ -404,7 +472,7 @@ function distribuir(turmas,nSalas,rng){
   let offset=0;
   for(const t of shuffle(turmas,rng)){
     // quem precisa da frente é espalhado primeiro, para não lotar a frente de uma sala só
-    const al=t.alunos.map(a=>({nome:a.nome,turma:t.nome,frente:a.frente}));
+    const al=t.alunos.map(a=>({nome:a.nome,turma:t.nome,frente:a.frente,numero:a.numero}));
     const emb=[...shuffle(al.filter(a=>a.frente),rng),...shuffle(al.filter(a=>!a.frente),rng)];
     emb.forEach((a,i)=>salas[(i+offset)%nSalas].push(a));
     offset=(offset+emb.length)%nSalas;
@@ -703,8 +771,9 @@ function renderTabelaProvas(){
   const tot={}; let geral=0;
   porSala.forEach((cont,i)=>{let ts=0;h+='<tr><td class="sala">'+escapar(estado.nomesSalas[i]||('Sala '+(i+1)))+'</td>';
     series.forEach(se=>{const v=cont[se]||0;ts+=v;tot[se]=(tot[se]||0)+v;h+='<td>'+(v||'–')+'</td>';});h+='<td class="tot">'+ts+'</td></tr>';geral+=ts;});
-  h+='</tbody><tfoot><tr><td class="sala">Total</td>'+series.map(se=>'<td>'+(tot[se]||0)+'</td>').join('')+'<td>'+geral+'</td></tr></tfoot></table></div>';
-  return h;
+  h+='</tbody><tfoot><tr><td class="sala">Total</td>'+series.map(se=>'<td>'+(tot[se]||0)+'</td>').join('')+'<td>'+geral+'</td></tr></tfoot></table>';
+  h+=blocoProvasPorSerie(series);
+  return h+'</div>';
 }
 function formatarData(iso){if(!iso)return'';const [a,m,d]=iso.split('-');return d+'/'+m+'/'+a;}
 const DIAS_SEM=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -814,6 +883,306 @@ window.imprimir=imprimir;
 $('btnPrintMapas').addEventListener('click',()=>imprimirVarios('mapa'));
 $('btnPrintFreq').addEventListener('click',()=>imprimirVarios('freq'));
 $('btnPrintProvas').addEventListener('click',()=>imprimir('provas'));
+
+/* ============ Mapa para o Identificador de Provas ============ */
+/* Formato malu-mapa-salas, versão 1: o mesmo que o Identificador (painel-colaborador/provas/js/mapa.js) lê.
+   O Identificador casa cada lugar com a lista oficial por turma + número da chamada;
+   a ordem de impressão segue a ordem da sala e, dentro dela, a posição (fileira por fileira, da frente para o fundo). */
+// mesma regra do Identificador: "1º A", "1ª série B", "3B", "TURMA 2 C"
+function turmaReconhecida(nome){
+  const t=normalizar(nome).toUpperCase().replace(/\s+/g,' ');
+  return /(?:^|\b|TURMA\s*:?\s*)([123])\s*[ºª°O]?\s*(?:ANO|SERIE)?\s*[-–\/ ]?\s*([A-F])\b/.test(t);
+}
+function montarMapaJSON(){
+  // arranjos salvos antes desta versão não guardavam o número: busca na lista colada, por turma e nome
+  const daLista={};
+  parseListas(listasEl.value).forEach(t=>t.alunos.forEach(a=>{const k=t.nome+'|'+normalizar(a.nome);if(!(k in daLista))daLista[k]=a.numero;}));
+  const semNumero=[], turmasFora=new Set();
+  const salas=estado.salas.map((filas,i)=>{
+    const alunos=[]; let pos=0;
+    filas.forEach((fila,c)=>fila.forEach((s,r)=>{
+      if(!s)return;
+      pos++;
+      const numero=s.numero||daLista[s.turma+'|'+normalizar(s.nome)]||null;
+      if(!numero)semNumero.push(s.nome+' ('+s.turma+')');
+      if(!turmaReconhecida(s.turma))turmasFora.add(s.turma);
+      alunos.push({posicao:pos,turma:s.turma,numero:numero,nome:s.nome,mesa:(c+1)+'.'+(r+1)});
+    }));
+    return {sala:estado.nomesSalas[i]||('Sala '+(i+1)),ordem:i+1,alunos};
+  });
+  const ini=$('avalData').value||'', fim=$('avalDataFim').value||ini;
+  return {
+    mapa:{formato:'malu-mapa-salas',versao:1,avaliacao:$('avalNome').value.trim()||'Avaliação',
+      periodo:{inicio:ini,fim:(fim<ini?ini:fim)},gerado_em:new Date().toISOString(),salas},
+    semNumero, turmasFora:[...turmasFora]
+  };
+}
+function nomeArquivoMapa(aval){
+  const base=normalizar(aval).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'avaliacao';
+  return 'mapa-salas-'+base+'.json';
+}
+function confirmarAvisos(semNumero,turmasFora,pergunta){
+  const avisos=[];
+  if(turmasFora.length)avisos.push('O Identificador não reconhece estas turmas e vai deixar os alunos de fora: '+turmasFora.join(', ')+'.\nEscreva a turma como "1º A", "2ª série B" ou "3C".');
+  if(semNumero.length)avisos.push(semNumero.length+(semNumero.length===1?' aluno está':' alunos estão')+' sem número da chamada e não vão casar com a lista: '+semNumero.slice(0,5).join('; ')+(semNumero.length>5?'…':'')+'.');
+  return !avisos.length||confirm(avisos.join('\n\n')+'\n\n'+pergunta);
+}
+function exportarMapa(){
+  if(!estado.salas||!estado.salas.length){alert('Sorteie as salas antes de gerar o mapa.');return;}
+  const {mapa,semNumero,turmasFora}=montarMapaJSON();
+  if(!confirmarAvisos(semNumero,turmasFora,'Baixar o arquivo mesmo assim?'))return;
+  const blob=new Blob([JSON.stringify(mapa,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=nomeArquivoMapa(mapa.avaliacao);
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast('Mapa baixado. No Identificador, escolha Imprimir por sala e suba este arquivo.');
+}
+$('btnExportarMapa').addEventListener('click',exportarMapa);
+
+/* ============ Salvar para o Identificador (tabela mapas_salas) ============ */
+/* Mesmo projeto Supabase do Montador e do Identificador ("MapaDeAulas").
+   A chave é a publicável, feita para ir no navegador: quem decide o acesso são as
+   regras da tabela (só conta ativa com papel gestão lê e grava). O resto do
+   Randomizador continua funcionando sem internet; só este botão precisa de rede. */
+const NUVEM={url:'https://yncpicdkrntvwfdxrvab.supabase.co',chave:'sb_publishable_LbDAh1pdkGAlWc7KY0v1ow_LusWcVg-'};
+const LS_SESSAO='rs_sessao_identificador';
+let sessaoNuvem=null;
+try{sessaoNuvem=JSON.parse(load(LS_SESSAO)||'null');}catch(e){}
+function guardarSessao(s){sessaoNuvem=s;try{s?localStorage.setItem(LS_SESSAO,JSON.stringify(s)):localStorage.removeItem(LS_SESSAO);}catch(e){}mostrarConta();}
+function mostrarConta(){
+  const el=$('nuvemConta'); if(!el)return;
+  if(!sessaoNuvem){el.hidden=true;el.innerHTML='';return;}
+  el.hidden=false;
+  el.innerHTML='Conta da gestão: <b>'+escapar(sessaoNuvem.nome||sessaoNuvem.email)+'</b> · <button type="button" id="nuvemSair">Sair</button>';
+  $('nuvemSair').onclick=()=>{guardarSessao(null);toast('Você saiu da conta da gestão.');};
+}
+function semRede(e){return /Failed to fetch|NetworkError|Load failed|network/i.test((e&&e.message)||String(e));}
+async function pedirToken(corpo,tipo){
+  const r=await fetch(NUVEM.url+'/auth/v1/token?grant_type='+tipo,{method:'POST',
+    headers:{'apikey':NUVEM.chave,'Content-Type':'application/json'},body:JSON.stringify(corpo)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(d.error_description||d.msg||d.message||('Erro '+r.status));e.status=r.status;e.codigo=d.error_code||d.error;throw e;}
+  return {token:d.access_token,refresh:d.refresh_token,expira:Date.now()+(d.expires_in||3600)*1000,id:d.user&&d.user.id,email:d.user&&d.user.email};
+}
+async function rest(caminho,op){
+  op=op||{};
+  const r=await fetch(NUVEM.url+'/rest/v1/'+caminho,{method:op.method||'GET',
+    headers:Object.assign({'apikey':NUVEM.chave,'Authorization':'Bearer '+sessaoNuvem.token,'Content-Type':'application/json'},op.headers||{}),
+    body:op.body});
+  const d=await r.json().catch(()=>null);
+  if(!r.ok){const e=new Error((d&&(d.message||d.hint))||('Erro '+r.status));e.status=r.status;e.codigo=d&&d.code;throw e;}
+  return d;
+}
+// confere se a conta é da gestão e guarda o nome para mostrar
+async function conferirGestao(s){
+  sessaoNuvem=s;
+  const linhas=await rest('montador_perfis?select=nome,papel,ativo&id=eq.'+encodeURIComponent(s.id));
+  const p=linhas&&linhas[0];
+  if(!p||!p.ativo||p.papel!=='gestao'){sessaoNuvem=null;const e=new Error('sem-acesso');e.codigo='sem-acesso';throw e;}
+  s.nome=p.nome||''; return s;
+}
+// sessão válida por mais de 1 minuto; senão renova; sem jeito de renovar, pede login
+async function sessaoValida(){
+  if(!sessaoNuvem)return null;
+  if(sessaoNuvem.expira-Date.now()>60000)return sessaoNuvem;
+  try{
+    const nova=await pedirToken({refresh_token:sessaoNuvem.refresh},'refresh_token');
+    nova.nome=sessaoNuvem.nome; guardarSessao(nova); return nova;
+  }catch(e){if(semRede(e))throw e; guardarSessao(null); return null;}
+}
+function msgErroNuvem(e){
+  if(semRede(e))return 'Sem conexão com a internet. O sorteio continua aqui; tente salvar quando a rede voltar, ou baixe o arquivo .json.';
+  if(e.codigo==='sem-acesso')return 'Esta conta não é da gestão. Só a gestão salva mapas para o Identificador.';
+  if(e.codigo==='invalid_credentials'||/invalid login credentials/i.test(e.message))return 'E-mail ou senha incorretos.';
+  if(/email not confirmed/i.test(e.message))return 'Este e-mail ainda não foi confirmado.';
+  if(e.status===401||e.status===403||e.codigo==='42501')return 'A conta não tem permissão para salvar mapas. Entre com uma conta da gestão.';
+  return 'Não consegui salvar agora ('+e.message+'). Dá para baixar o arquivo .json e subir no Identificador.';
+}
+let mapaPendente=null;
+async function gravarMapa(mapa){
+  await rest('mapas_salas',{method:'POST',headers:{'Prefer':'return=minimal'},
+    body:JSON.stringify({avaliacao:mapa.avaliacao,periodo:mapa.periodo,mapa:mapa,criado_por:sessaoNuvem.id})});
+  toast('Mapa salvo! No Identificador, Imprimir por sala já traz este sorteio.');
+}
+async function salvarNaNuvem(){
+  if(!estado.salas||!estado.salas.length){alert('Sorteie as salas antes de salvar o mapa.');return;}
+  const {mapa,semNumero,turmasFora}=montarMapaJSON();
+  if(!confirmarAvisos(semNumero,turmasFora,'Salvar o mapa mesmo assim?'))return;
+  const botao=$('btnSalvarNuvem'); botao.disabled=true;
+  try{
+    const s=await sessaoValida();
+    if(!s){mapaPendente=mapa;abrirLogin();return;}
+    await gravarMapa(mapa);
+  }catch(e){
+    if(e.status===401){guardarSessao(null);mapaPendente=mapa;abrirLogin();return;}
+    alert(msgErroNuvem(e));
+  }finally{botao.disabled=false;}
+}
+function abrirLogin(){
+  $('nuvemErro').hidden=true; $('nuvemSenha').value='';
+  if(!$('nuvemEmail').value&&sessaoNuvem)$('nuvemEmail').value=sessaoNuvem.email||'';
+  $('nuvemDialogo').showModal(); ($('nuvemEmail').value?$('nuvemSenha'):$('nuvemEmail')).focus();
+}
+$('nuvemCancelar').onclick=()=>{mapaPendente=null;acaoPendente=null;$('nuvemDialogo').close();};
+$('nuvemForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const b=$('nuvemEntrar'), erro=$('nuvemErro');
+  b.disabled=true; b.textContent='Entrando…'; erro.hidden=true;
+  try{
+    const s=await pedirToken({email:$('nuvemEmail').value.trim().toLowerCase(),password:$('nuvemSenha').value},'password');
+    await conferirGestao(s);
+    guardarSessao(s);
+    $('nuvemSenha').value='';
+    $('nuvemDialogo').close();
+    if(mapaPendente){const m=mapaPendente;mapaPendente=null;try{await gravarMapa(m);}catch(e2){alert(msgErroNuvem(e2));}}
+    if(acaoPendente){const a=acaoPendente;acaoPendente=null;a();}
+  }catch(e){
+    erro.textContent=msgErroNuvem(e); erro.hidden=false;
+  }finally{b.disabled=false;b.textContent='Entrar';}
+});
+$('btnSalvarNuvem').addEventListener('click',salvarNaNuvem);
+mostrarConta();
+
+/* ============ Puxar turmas (Malu Presente) e provas (Montador) ============ */
+/* As duas buscas usam a conta da gestão, a mesma do botão Salvar para o Identificador.
+   As turmas vêm da mesma função que o Identificador usa (presente-listas), então os
+   nomes e os números da chamada batem com a lista do Identificador e o mapa casa. */
+let acaoPendente=null;
+// refazer: o botão inteiro, que roda de novo depois do login (com os avisos na tela)
+async function comConta(acao,refazer){
+  const s=await sessaoValida();
+  if(!s){acaoPendente=refazer;abrirLogin();return;}
+  try{await acao();}
+  catch(e){if(e.status===401){guardarSessao(null);acaoPendente=refazer;abrirLogin();return;}throw e;}
+}
+function avisoEm(id,texto,erro){const el=$(id);el.hidden=!texto;el.textContent=texto||'';el.classList.toggle('erro',!!erro);}
+
+// mesma regra do Identificador (listas.js): "1º A", "1 ANO A", "1A" → "1A"
+function turmaCurta(t){const l=normalizar(t).toUpperCase().replace(/[^A-Z0-9]/g,'');const m=l.match(/^([123])(?:ANO|SERIE)?([A-F])$/);return m?m[1]+m[2]:String(t||'').trim();}
+function turmaPresente(c){return /^[123][A-F]$/.test(c)?c[0]+'º'+c[1]:c;}
+function turmaDoTexto(c){return /^[123][A-F]$/.test(c)?c[0]+'º '+c[1]:c;}
+const NUMERO_NO_NOME=/^\s*(\d{1,3})\s*[-–—.]\s*(.+)$/;
+function alunosAtivos(alunos){
+  return (alunos||[]).filter(a=>a&&a.ativo!==false&&String(a.nome||'').trim()).map(a=>{
+    let nome=String(a.nome).trim(); let n=Number(a.numero); n=(isFinite(n)&&n>0)?Math.floor(n):null;
+    const m=nome.match(NUMERO_NO_NOME); if(m&&normalizar(m[2]).length>=3){nome=m[2].trim();if(n==null)n=parseInt(m[1],10);}
+    return {numero:n,nome};
+  }).sort((x,y)=>(x.numero==null)-(y.numero==null)||(x.numero||0)-(y.numero||0));
+}
+async function chamarPresente(corpo){
+  const r=await fetch(NUVEM.url+'/functions/v1/presente-listas',{method:'POST',
+    headers:{'apikey':NUVEM.chave,'Authorization':'Bearer '+sessaoNuvem.token,'Content-Type':'application/json'},body:JSON.stringify(corpo)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||(d&&d.erro)){const e=new Error((d&&d.erro)||('Erro '+r.status));e.status=r.status;throw e;}
+  return d||{};
+}
+const TURMAS_ESCOLA=['1A','1B','1C','1D','1E','1F','2A','2B','2C','2D','2E','2F','3A','3B','3C','3D','3E','3F'];
+function desenharTurmasPresente(){
+  const marcadas=new Set((load('rs_turmas_presente')||'').split(',').filter(Boolean));
+  $('presenteTurmas').innerHTML=TURMAS_ESCOLA.map(t=>'<label class="turma-check"><input type="checkbox" value="'+t+'"'+(marcadas.has(t)?' checked':'')+'>'+turmaDoTexto(t)+'</label>').join('');
+}
+function turmasMarcadas(){return [...$('presenteTurmas').querySelectorAll('input:checked')].map(i=>i.value);}
+$('presenteTurmas').addEventListener('change',()=>save('rs_turmas_presente',turmasMarcadas().join(',')));
+$('btnMarcarTurmas').addEventListener('click',()=>{const cx=[...$('presenteTurmas').querySelectorAll('input')];const todas=cx.every(c=>c.checked);cx.forEach(c=>c.checked=!todas);save('rs_turmas_presente',turmasMarcadas().join(','));});
+// junta as turmas puxadas ao texto: troca as de mesma turma e mantém o * de quem senta na frente
+function juntarAoTexto(novas){
+  const atuais=parseListas(listasEl.value);
+  const frente=new Set(); atuais.forEach(t=>t.alunos.forEach(a=>{if(a.frente)frente.add(turmaCurta(t.nome)+'|'+normalizar(a.nome));}));
+  const trocar=new Set(novas.map(t=>t.turma));
+  const blocos=[];
+  atuais.filter(t=>!trocar.has(turmaCurta(t.nome))).forEach(t=>blocos.push({turma:turmaCurta(t.nome),texto:t.nome+'\n'+t.alunos.map(a=>(a.numero?String(a.numero).padStart(2,'0')+' - ':'')+a.nome+(a.frente?' *':'')).join('\n')}));
+  novas.forEach(t=>blocos.push({turma:t.turma,texto:turmaDoTexto(t.turma)+'\n'+t.alunos.map(a=>(a.numero?String(a.numero).padStart(2,'0')+' - ':'')+a.nome+(frente.has(t.turma+'|'+normalizar(a.nome))?' *':'')).join('\n')}));
+  blocos.sort((a,b)=>a.turma.localeCompare(b.turma));
+  return blocos.map(b=>b.texto).join('\n\n');
+}
+async function puxarTurmas(){
+  const pedidas=turmasMarcadas(), ano=String($('presenteAno').value||'').trim();
+  if(!pedidas.length){avisoEm('presenteAviso','Marque as turmas que fazem a prova.',true);return;}
+  if(!/^\d{4}$/.test(ano)){avisoEm('presenteAviso','Informe o ano com 4 dígitos.',true);return;}
+  const botao=$('btnPuxarTurmas'); botao.disabled=true;
+  try{
+    await comConta(async()=>{
+      const novas=[], vazias=[];
+      for(let i=0;i<pedidas.length;i++){
+        avisoEm('presenteAviso','Puxando '+turmaDoTexto(pedidas[i])+'… ('+(i+1)+' de '+pedidas.length+')');
+        const r=await chamarPresente({acao:'listas',ano,turma:turmaPresente(pedidas[i])});
+        const achadas=(r.turmas||[]).filter(t=>turmaCurta(t.turma)===pedidas[i]);
+        const alunos=alunosAtivos(achadas.reduce((l,t)=>l.concat(t.alunos||[]),[]));
+        if(alunos.length)novas.push({turma:pedidas[i],alunos}); else vazias.push(turmaDoTexto(pedidas[i]));
+      }
+      if(novas.length){listasEl.value=juntarAoTexto(novas);listasEl.dispatchEvent(new Event('input'));}
+      const total=novas.reduce((s,t)=>s+t.alunos.length,0);
+      avisoEm('presenteAviso',(novas.length?'Puxei '+novas.length+' turma(s), '+total+' alunos ativos. ':'Nenhuma turma trouxe alunos. ')+
+        (vazias.length?'Sem alunos no Malu Presente em '+ano+': '+vazias.join(', ')+'. ':'')+'Confira a lista e marque com * quem senta na frente.');
+    },puxarTurmas);
+  }catch(e){avisoEm('presenteAviso',semRede(e)?'Sem conexão com a internet. Dá para colar as turmas à mão.':(e.message||'Não consegui puxar as turmas.'),true);}
+  finally{botao.disabled=false;}
+}
+$('btnPuxarTurmas').addEventListener('click',puxarTurmas);
+
+const COMPONENTES={LIN:'Linguagens e Códigos',NAT:'Ciências da Natureza',HUM:'Ciências Humanas',MAT:'Matemática',RED:'Redação'};
+const ORDEM_COMP=['LIN','NAT','HUM','MAT','RED'];
+let provasMontador=null;
+try{provasMontador=JSON.parse(load('rs_provas_montador')||'null');}catch(e){}
+function normalizarProva(l){
+  const id=String(l.id||''); const chave=/^[0-9a-f]{8}-/i.test(id)?id.slice(0,8).toUpperCase():'';
+  const serie=String(l.serie==null?'':l.serie).replace(/\D/g,'').charAt(0), comp=String(l.componente||'').toUpperCase(),
+    bim=String(l.bimestre||'').toUpperCase(), ano=String(l.ano==null?'':l.ano);
+  if(!chave||!['1','2','3'].includes(serie)||!COMPONENTES[comp]||!/^B[1-4]$/.test(bim)||!/^\d{4}$/.test(ano))return null;
+  return {chave,titulo:String(l.titulo||'').trim(),componente:comp,serie,bimestre:bim,ano,travada:l.situacao==='travada'};
+}
+function rotuloBimestre(k){const [ano,b]=k.split('|');return b.replace('B','')+'º bimestre de '+ano;}
+function provasEscolhidas(){
+  if(!provasMontador||!provasMontador.lista)return [];
+  return provasMontador.lista.filter(p=>p.ano+'|'+p.bimestre===provasMontador.grupo)
+    .sort((a,b)=>a.serie.localeCompare(b.serie)||ORDEM_COMP.indexOf(a.componente)-ORDEM_COMP.indexOf(b.componente));
+}
+function desenharProvas(){
+  const sel=$('provasBimestre'), alvo=$('provasLista');
+  if(!provasMontador||!provasMontador.lista||!provasMontador.lista.length){sel.hidden=true;alvo.innerHTML='';return;}
+  const grupos=[...new Set(provasMontador.lista.map(p=>p.ano+'|'+p.bimestre))].sort().reverse();
+  if(!grupos.includes(provasMontador.grupo))provasMontador.grupo=grupos[0];
+  sel.innerHTML=grupos.map(g=>'<option value="'+g+'"'+(g===provasMontador.grupo?' selected':'')+'>'+rotuloBimestre(g)+'</option>').join('');
+  sel.hidden=false;
+  const provas=provasEscolhidas();
+  alvo.innerHTML=['1','2','3'].map(se=>{
+    const da=provas.filter(p=>p.serie===se); if(!da.length)return '';
+    return '<h4>'+se+'ª série</h4><ul>'+da.map(p=>'<li>'+escapar(COMPONENTES[p.componente])+' · '+escapar(p.titulo||'Sem título')+
+      ' · '+(p.travada?'🔒 travada':'✏️ em edição')+'</li>').join('')+'</ul>';
+  }).join('');
+}
+$('provasBimestre').addEventListener('change',e=>{provasMontador.grupo=e.target.value;save('rs_provas_montador',JSON.stringify(provasMontador));desenharProvas();refrescarDocs();});
+async function puxarProvas(){
+  const botao=$('btnPuxarProvas'); botao.disabled=true;
+  try{
+    await comConta(async()=>{
+      const linhas=await rest('montador_provas?select=id,titulo,componente,serie,bimestre,ano,situacao&order=atualizada_em.desc');
+      const lista=(linhas||[]).map(normalizarProva).filter(Boolean);
+      provasMontador={lista,grupo:provasMontador&&provasMontador.grupo};
+      save('rs_provas_montador',JSON.stringify(provasMontador));
+      desenharProvas(); refrescarDocs();
+      avisoEm('provasAviso',lista.length?'Puxei '+lista.length+' prova(s) do Montador. Escolha o bimestre: a tabela de provas mostra o que cada série recebe.':'O Montador não tem prova bimestral que esta conta possa ver.');
+    },puxarProvas);
+  }catch(e){avisoEm('provasAviso',semRede(e)?'Sem conexão com a internet.':(e.message||'Não consegui puxar as provas.'),true);}
+  finally{botao.disabled=false;}
+}
+$('btnPuxarProvas').addEventListener('click',puxarProvas);
+// na tabela de provas: o que cada série presente nas salas recebe
+function blocoProvasPorSerie(series){
+  const provas=provasEscolhidas(); if(!provas.length)return '';
+  let h='<table class="provas provas-serie"><thead><tr><th>Série</th><th>Provas do '+escapar(rotuloBimestre(provasMontador.grupo))+' que cada aluno recebe</th></tr></thead><tbody>';
+  series.forEach(se=>{
+    const d=(String(se).match(/[123]/)||[''])[0];
+    const da=provas.filter(p=>p.serie===d);
+    h+='<tr><td>'+escapar(se)+'</td><td>'+(da.length?da.map(p=>escapar(COMPONENTES[p.componente])+(p.titulo?': '+escapar(p.titulo):'')+(p.travada?'':' (em edição)')).join('; '):'Nenhuma prova desta série no bimestre escolhido')+'</td></tr>';
+  });
+  return h+'</tbody></table>';
+}
+$('presenteAno').value=load('rs_presente_ano')||String(new Date().getFullYear());
+$('presenteAno').addEventListener('input',e=>save('rs_presente_ano',e.target.value));
+desenharTurmasPresente();
+desenharProvas();
 function refrescarDocs(){if(estado.salas&&estado.salas.length)renderResultado();}
 
 /* ============ Início ============ */
