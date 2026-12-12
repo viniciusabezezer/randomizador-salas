@@ -157,6 +157,7 @@
     box-shadow:0 10px 20px -10px hsla(var(--h-green),60%,30%,.6)}
   .tab.ativa .n{background:rgba(255,255,255,.25)}
   .sala-info{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .proximo-passo{color:var(--green-deep)!important}
   .dica-troca{font-size:.84rem;color:var(--text-muted);margin:0 0 10px}
   .dica-troca b{color:var(--orange-deep)}
   .assento{cursor:pointer}
@@ -386,6 +387,7 @@
     <div class="provas-wrap" id="provasWrap"></div>
     <div class="tabs" id="tabs"></div>
     <div class="sala-info" id="salaInfo"></div>
+    <p class="dica-troca proximo-passo"><b>Próximo passo:</b> toque em <b>Salvar para o Identificador</b>. Lá, escolha este mapa em <i>As salas do Randomizador</i> e gere <b>por sala</b>: cada aluno recebe a prova da sua série, com o QR que liga ao gabarito.</p>
     <p class="dica-troca" id="dicaTroca">Para trocar dois alunos de lugar, <b>clique numa mesa e depois na outra</b> (vale também para mesa livre).</p>
     <div class="acoes" id="docActions" style="margin-bottom:14px"></div>
     <div id="docView"></div>
@@ -1147,7 +1149,7 @@ function desenharProvas(){
   alvo.innerHTML=['1','2','3'].map(se=>{
     const da=provas.filter(p=>p.serie===se); if(!da.length)return '';
     return '<h4>'+se+'ª série</h4><ul>'+da.map(p=>'<li>'+escapar(COMPONENTES[p.componente])+' · '+escapar(p.titulo||'Sem título')+
-      ' · '+(p.travada?'🔒 travada':'✏️ em edição')+' <span class="chave">'+p.chave+'</span></li>').join('')+'</ul>';
+      ' · '+(p.travada?'🔒 travada':'✏️ em edição')+'</li>').join('')+'</ul>';
   }).join('');
 }
 $('provasBimestre').addEventListener('change',e=>{provasMontador.grupo=e.target.value;save('rs_provas_montador',JSON.stringify(provasMontador));desenharProvas();refrescarDocs();});
@@ -1173,7 +1175,7 @@ function blocoProvasPorSerie(series){
   series.forEach(se=>{
     const d=(String(se).match(/[123]/)||[''])[0];
     const da=provas.filter(p=>p.serie===d);
-    h+='<tr><td>'+escapar(se)+'</td><td>'+(da.length?da.map(p=>escapar(COMPONENTES[p.componente])+' ('+p.chave+')'+(p.travada?'':' — em edição')).join('; '):'Nenhuma prova desta série no bimestre escolhido')+'</td></tr>';
+    h+='<tr><td>'+escapar(se)+'</td><td>'+(da.length?da.map(p=>escapar(COMPONENTES[p.componente])+(p.titulo?': '+escapar(p.titulo):'')+(p.travada?'':' (em edição)')).join('; '):'Nenhuma prova desta série no bimestre escolhido')+'</td></tr>';
   });
   return h+'</tbody></table>';
 }
